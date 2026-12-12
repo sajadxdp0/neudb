@@ -13,15 +13,21 @@ requires-python = ">=3.11"
 authors = [{ name = "Abdulla Sajad" }]
 maintainers = [{ name = "Abdulla Sajad" }]
 keywords = [
+    "ai",
+    "ai-memory",
+    "cli",
     "database",
+    "developer-tools",
+    "embedded",
     "embedded-database",
     "json",
-    "persistence",
-    "vector-search",
-    "semantic-search",
-    "ai-memory",
     "llm",
+    "open-source",
     "python",
+    "semantic-search",
+    "storage-engine",
+    "text-search",
+    "vector-search",
     "zero-dependency",
 ]
 classifiers = [

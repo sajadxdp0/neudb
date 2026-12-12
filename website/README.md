@@ -63,7 +63,7 @@ The published site is <https://sajadxdp0.github.io/neudb/>. GitHub Pages must be
 Canonical files live in [`docs/brand/`](../docs/brand/README.md). The workflow syncs them during deployment. After a local change:
 
 ```bash
-cp docs/brand/* website/assets/
+cp docs/brand/*.svg docs/brand/*.png docs/brand/*.jpg website/assets/
 ```
 
 See the brand guide for SVG usage rules and raster regeneration commands.

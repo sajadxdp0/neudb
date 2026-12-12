@@ -78,7 +78,7 @@ jobs:
       - name: Import wheel with no optional dependencies
         working-directory: ${{ runner.temp }}
         run: |
-          "$RUNNER_TEMP/wheel-smoke/bin/python" -c 'from importlib.metadata import distribution; import neudb; requirements = distribution("neudb").requires or []; core = [item for item in requirements if "extra ==" not in item]; assert core == [], core; assert callable(neudb.connect); assert neudb.__version__ == "0.5.0"; print(f"Core import OK: neuDB {neudb.__version__}")'
+          "$RUNNER_TEMP/wheel-smoke/bin/python" -c 'from importlib.metadata import distribution; import neudb; requirements = distribution("neudb").requires or []; core = [item for item in requirements if "extra ==" not in item]; assert core == [], core; assert callable(neudb.connect); assert neudb.__version__ == distribution("neudb").version; print(f"Core import OK: neuDB {neudb.__version__}")'
       - name: Check installed CLI entry point
         working-directory: ${{ runner.temp }}
         run: |

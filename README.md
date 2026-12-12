@@ -1,7 +1,9 @@
+<!-- logo.svg = light artwork for DARK backgrounds; logo-light.svg = dark artwork for LIGHT backgrounds -->
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/brand/logo.svg">
-    <img alt="neuDB" src="docs/brand/logo-light.svg" width="240">
+    <source media="(prefers-color-scheme: light)" srcset="docs/brand/logo-light.svg">
+    <img alt="neuDB" src="docs/brand/logo-light.svg" width="240" height="73">
   </picture>
 </p>
 
@@ -44,8 +46,8 @@ On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1
 Optional extras are defined in `pyproject.toml`:
 
 ```bash
-python -m pip install -e ".[api]"          # FastAPI and Uvicorn
-python -m pip install -e ".[agent]"        # agent dependencies, including embeddings
+python -m pip install -e ".[api]"          # FastAPI, Pydantic, and Uvicorn
+python -m pip install -e ".[agent]"        # sentence-transformers (embeddings used by the agent loop)
 python -m pip install -e ".[embeddings]"   # sentence-transformers only
 python -m pip install -e ".[test]"         # test dependencies
 python -m pip install -e ".[dev]"          # development tools
@@ -88,7 +90,7 @@ print(notes.exists(note_id), notes.count())
 notes.delete(note_id)
 ```
 
-The table interface is `insert`, `insert_many`, `upsert`, `get`, `select_all`, `select_by`, `update`, `delete`, `exists`, `count`, `search_similar`, and `search_text`. Records must contain only strict JSON values. IDs are non-empty strings, match their table keys, and cannot be changed by `update`.
+The table interface is `insert`, `insert_many`, `upsert`, `get`, `select_all`, `select_by`, `update`, `delete`, `exists`, `count`, `search_similar`, `search_text`, plus `insert_with_embedding` and `sweep_orphan_tmps`. Records must contain only strict JSON values. IDs are non-empty strings that match their table keys and cannot be changed by `update`; supplying an existing `id` to `insert` replaces that record (last write wins).
 
 ### CLI
 
@@ -100,7 +102,7 @@ neudb --db ./neudb_data --json row insert notes \
   --data '{"title":"Python setup","done":false}'
 neudb --db ./neudb_data row list notes --limit 10 --offset 0
 neudb --db ./neudb_data row get notes --id RECORD_ID
-neudb --db ./neudb_data row find notes --where done=false
+neudb --db ./neudb_data row find notes --where title=Python
 neudb --db ./neudb_data row update notes --id RECORD_ID \
   --data '{"done":true}'
 neudb --db ./neudb_data row search-text notes \
@@ -109,7 +111,7 @@ neudb --db ./neudb_data row delete notes --id RECORD_ID
 neudb --db ./neudb_data table list
 ```
 
-`row list` and `row find` emit JSON Lines by default; `--json` emits one JSON document. See the [CLI guide](docs/cli.md) for vector search and all commands.
+`row list` and `row find` emit JSON Lines by default; `--json` emits one JSON document. CLI `--where` values are always strings, so `--where done=false` matches the string `"false"`, not the boolean `false` — use `select_by("done", False)` in Python for typed filters. See the [CLI guide](docs/cli.md) for vector search and all commands.
 
 ### HTTP API
 
@@ -120,9 +122,10 @@ NEUDB_API_DB=neudb_api_data uvicorn neudb.api:app \
   --host 127.0.0.1 --port 8000
 ```
 
-In another terminal:
+In another terminal (repeat the same export — shell variables do not carry across terminals; generate the value with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`):
 
 ```bash
+export NEUDB_API_KEY='replace-with-a-long-random-value'
 curl http://127.0.0.1:8000/health
 curl http://127.0.0.1:8000/ready
 
@@ -141,7 +144,7 @@ Run one server process only. `X-API-Key` is a single administrator credential, n
 
 ### LLM-agent memory
 
-The agent uses Ollama on localhost by default. Install the agent extra, pull a model, and start the chat loop:
+The agent uses Ollama on localhost by default (Ollama must be installed and running). Install the agent extra, pull a model, and start the chat loop:
 
 ```bash
 python -m pip install -e ".[agent]"
@@ -156,14 +159,14 @@ export OPENAI_API_KEY='your-provider-key'
 neudb-agent --provider openai --model gpt-4o-mini --db ./agent_memory
 ```
 
-The first embedding use downloads `all-MiniLM-L6-v2`. If the embeddings dependency is unavailable, `embed_text()` returns `None`; the agent falls back to the current user's recent messages, while API query search falls back to `search_text`. Model download or load errors are surfaced. Retrieval is scoped to the session user. See [Search](docs/search.md) and [Product scope](docs/PRODUCT.md).
+The first embedding use downloads `all-MiniLM-L6-v2`. If the embeddings dependency is unavailable, `embed_text()` returns `None`; the agent falls back to the current user's recent messages when `embed_text()` returns `None` or vector search yields no matches, while API query search falls back to `search_text`. Model download or load errors are surfaced. Retrieval is scoped to the session user. See [Search](docs/search.md) and [Product scope](docs/PRODUCT.md).
 
 ## Guarantees and limits
 
 | Area | Guarantee | Limit |
 |------|-----------|-------|
 | Format | One UTF-8 JSON object per table; records contain strict JSON values; IDs are immutable non-empty strings matching their keys. | Schemaless records; no relational constraints or migrations. |
-| Atomicity | Each mutation writes a sibling temp file, flushes and `fsync`s it, then uses `os.replace`. Batches and upserts commit as one table snapshot. | Not a transaction across tables. |
+| Atomicity | Each record mutation writes a sibling temp file, flushes and `fsync`s it, then uses `os.replace` (`create_table` uses the same path; `drop_table` unlinks the file). Batches and upserts commit as one table snapshot. | Not a transaction across tables. |
 | Durability | Supporting POSIX filesystems also `fsync` the parent directory after replacement to persist the rename. | Filesystem and hardware dependent; no backup or power-loss guarantee. An fsync error after replacement is an ambiguous committed write: reload before retrying. |
 | Concurrency | Per-path reentrant locks serialize threads within one process. | No multi-process or cross-machine locking; overlapping writers can lose updates. |
 | Complexity | Simple, inspectable full-file storage. | Reads and writes load/rewrite the whole table: O(N). No fixed supported row count. |
@@ -176,11 +179,11 @@ The first embedding use downloads `all-MiniLM-L6-v2`. If the embeddings dependen
 
 | Interface | Setting | Default |
 |-----------|---------|---------|
-| Library `connect(dir)` | `dir` argument | `neudb_data` |
+| Library `connect(db_dir)` | `db_dir` argument | `neudb_data` |
 | CLI `--db` | `NEUDB_DB` | `neudb_data` |
 | API | `NEUDB_API_DB` | `neudb_api_data` |
 | Agent CLI `--db` | `--db` argument | `neudb_agent_memory` |
-| AI schema `init_ai_database(dir)` | `dir` argument | `ai_memory` |
+| AI schema `init_ai_database(db_dir)` | `db_dir` argument | `ai_memory` |
 
 ## Documentation
 

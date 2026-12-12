@@ -296,7 +296,7 @@ def main() -> None:
     print("DONE — this is the same flow as: neudb-agent --provider ollama")
     print(f"Data persisted in: {DB_DIR}")
     if not EMBEDDING_AVAILABLE:
-        print("\nTip: pip install sentence-transformers  # enables semantic search")
+        print("\nTip: python -m pip install -e '.[embeddings]'  # enables semantic search")
     print(f"{'=' * 64}\n")
 
 
