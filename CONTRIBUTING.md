@@ -32,7 +32,6 @@ make build       # build sdist and wheel in dist/
 make audit       # audit the locked development dependency set
 make bench       # run the storage benchmark
 make demo        # run the local coding-assistant demo
-make web         # serve website/ at http://127.0.0.1:8080
 ```
 
 Optional pre-commit hooks: run `uvx pre-commit install`. The hooks check

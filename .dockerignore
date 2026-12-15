@@ -33,9 +33,8 @@ my_ai_memory
 neudb_agent_memory
 demos/*_data
 
-# Documentation, websites, demos, benchmarks, and media are not runtime inputs.
+# Documentation, demos, benchmarks, and media are not runtime inputs.
 docs
-website
 media
 demos
 benchmarks

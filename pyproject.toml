@@ -64,7 +64,6 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://sajadxdp0.github.io/neudb/"
 Documentation = "https://github.com/sajadxdp0/neudb#readme"
 Repository = "https://github.com/sajadxdp0/neudb"
 Changelog = "https://github.com/sajadxdp0/neudb/blob/main/CHANGELOG.md"

@@ -11,7 +11,6 @@
   <a href="https://github.com/sajadxdp0/neudb/actions/workflows/ci.yml"><img src="https://github.com/sajadxdp0/neudb/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-6D5BD0.svg" alt="MIT License"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-6D5BD0.svg" alt="Python 3.11 or newer">
-  <a href="https://sajadxdp0.github.io/neudb/"><img src="https://img.shields.io/badge/Website-neuDB-17171C.svg" alt="neuDB website"></a>
 </p>
 
 **Inspectable embedded Python storage with atomic JSON tables, text search, and vector search.**
@@ -192,7 +191,7 @@ The first embedding use downloads `all-MiniLM-L6-v2`. If the embeddings dependen
 - [Concurrency](docs/concurrency.md) · [Search](docs/search.md) · [Decisions](docs/decisions.md)
 - [CLI](docs/cli.md) · [API](docs/api.md) · [Product scope](docs/PRODUCT.md)
 - [Performance protocol](docs/performance.md) · [Brand assets](docs/brand/README.md)
-- [Website](https://sajadxdp0.github.io/neudb/) · [Changelog](CHANGELOG.md)
+- [Changelog](CHANGELOG.md)
 - [Coding-assistant demo](demos/realworld_coding_assistant.py) (run with explicit `--reset` to replace its demo data)
 
 ## Development and contributing

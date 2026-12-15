@@ -23,7 +23,6 @@ neudb/config.py: identifier validation and process-local path locks
 - **CLI** exposes the same operations through global `--db` and `--json` options.
 - **API** is an optional FastAPI application over the same database, protected by one administrator API key and restricted to one server process.
 - **Agent** stores `users`, `sessions`, `messages`, `tags`, and `memories` through the table API. It retrieves only messages belonging to the current session user.
-- **Website dashboard** is a static browser client for a locally running API. It is not part of the storage engine.
 
 ## Request paths
 

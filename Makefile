@@ -1,4 +1,4 @@
-.PHONY: install test lint format typecheck build audit bench demo web
+.PHONY: install test lint format typecheck build audit bench demo
 
 DEMO_ARGS ?=
 
@@ -29,6 +29,3 @@ bench:
 	uv run --locked --extra dev python benchmarks/bench.py
 demo:
 	uv run --locked --extra dev python -m demos.realworld_coding_assistant $(DEMO_ARGS)
-
-web:
-	python3 -m http.server 8080 --bind 127.0.0.1 --directory website

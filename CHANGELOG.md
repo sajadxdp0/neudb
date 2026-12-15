@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Removed
+- Project website and its GitHub Pages deployment; documentation now lives in the repository README and `docs/`.
+
 ## [0.5.0] - 2026-11-26
 
 ### Added

@@ -18,7 +18,6 @@ neuDB 0.5.0 is inspectable embedded Python storage for local tools, prototypes, 
 | Brand assets | [`brand/`](brand/) |
 | Archived launch demo | [`launch-video/`](launch-video/) |
 | Coding-assistant demo | [`../demos/realworld_coding_assistant.py`](../demos/realworld_coding_assistant.py) |
-| Website source | [`../website/`](../website/) |
 | Changelog | [`../CHANGELOG.md`](../CHANGELOG.md) |
 | Contributing | [`../CONTRIBUTING.md`](../CONTRIBUTING.md) |
 | Security policy | [`../SECURITY.md`](../SECURITY.md) |
